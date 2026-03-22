@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>As Panteras 🖤💗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {font-family: Arial; margin:0; background:black; color:white;}
+header {background:#ff4da6; padding:20px; text-align:center; font-size:26px; display:none;}
+.container {padding:20px; text-align:center; display:none;}
+.btn {display:block; width:85%; margin:15px auto; padding:15px; border-radius:12px; border:none; background:#ff4da6; color:white; font-size:18px; cursor:pointer;}
+.galeria {display:none; margin-top:20px;}
+img {width:100%; max-width:220px; margin:10px; border-radius:15px; border:2px solid #ff4da6; box-shadow: 2px 2px 10px rgba(255,77,166,0.7);}
+.login {text-align:center; margin-top:100px;}
+input, textarea, select {padding:10px; border-radius:8px; border:none; margin-top:5px; width:80%;}
+.foto-container {position: relative; display: inline-block;}
+.delete-btn {position: absolute; top: 5px; right: 5px; background:red; border:none; color:white; padding:3px 6px; border-radius:50%; cursor:pointer;}
+.legenda {font-size:14px; color:#ffb3d9;}
+</style>
+
+</head>
+<body>
+
+<div class="login" id="login">
+<h2>🔒 As Panteras</h2>
+<input type="password" id="senha" placeholder="Digite a senha">
+<br><br>
+<button class="btn" onclick="entrar()">Entrar</button>
+</div>
+
+<header id="topo">🐾 As Panteras 🐾</header>
+
+<div class="container" id="site">
+
+<h2>🔥 Integrantes</h2>
+<p>Fábio | Manoela | Ewerton | Lethycia | Myke | Samuel | Fernanda | Analine | Estefany</p>
+
+<button class="btn" onclick="mostrar('antigas')">📸 Fotos Antigas</button>
+<button class="btn" onclick="mostrar('diaadia')">📅 Dia a Dia</button>
+
+<!-- ANTIGAS -->
+<div id="antigas" class="galeria">
+<h3>Memórias</h3>
+<div id="fotosAntigas"></div>
+
+<input type="file" id="fileAntiga">
+<textarea id="legendaAntiga" placeholder="Legenda"></textarea>
+
+<select id="filtroAntiga">
+<option value="none">Sem filtro</option>
+<option value="sepia(0.6)">Nostálgico</option>
+</select>
+
+<button class="btn" onclick="addAntiga()">Adicionar</button>
+</div>
+
+<!-- DIA A DIA -->
+<div id="diaadia" class="galeria">
+<h3>Postagens</h3>
+<div id="fotosDia"></div>
+
+<input type="text" id="linkDia" placeholder="Cole o link da imagem">
+<textarea id="legendaDia" placeholder="Legenda"></textarea>
+
+<select id="filtroDia">
+<option value="none">Sem filtro</option>
+<option value="sepia(0.6)">Nostálgico</option>
+</select>
+
+<button class="btn" onclick="addDia()">Postar</button>
+</div>
+
+</div>
+
+<script>
+const LOGIN = "PanterasAEEFFLMSM9";
+const SENHA = "panteras123";
+
+function entrar(){
+if(document.getElementById("senha").value === LOGIN){
+login.style.display="none";
+site.style.display="block";
+topo.style.display="block";
+carregar();
+}else alert("Senha errada");
+}
+
+function mostrar(id){
+antigas.style.display="none";
+diaadia.style.display="none";
+document.getElementById(id).style.display="block";
+}
+
+// ANTIGAS
+function addAntiga(){
+let file = fileAntiga.files[0];
+if(!file) return alert("Escolha foto");
+
+let reader = new FileReader();
+reader.onload = e=>{
+let dados = JSON.parse(localStorage.getItem("antigas")||"[]");
+dados.push({
+img:e.target.result,
+leg:legendaAntiga.value,
+filtro:filtroAntiga.value
+});
+localStorage.setItem("antigas",JSON.stringify(dados));
+carregar();
+}
+reader.readAsDataURL(file);
+}
+
+// DIA A DIA (LINK)
+function addDia(){
+let link = linkDia.value;
+if(!link) return alert("Cole um link");
+
+let dados = JSON.parse(localStorage.getItem("dia")||"[]");
+dados.push({
+img:link,
+leg:legendaDia.value,
+filtro:filtroDia.value
+});
+localStorage.setItem("dia",JSON.stringify(dados));
+carregar();
+}
+
+// APAGAR
+function apagar(tipo,i){
+if(!confirm("Tem certeza?")) return;
+
+let s = prompt("Senha:");
+if(s!==SENHA) return alert("Errado");
+
+let dados = JSON.parse(localStorage.getItem(tipo)||"[]");
+dados.splice(i,1);
+localStorage.setItem(tipo,JSON.stringify(dados));
+carregar();
+}
+
+// CARREGAR
+function carregar(){
+
+// ANTIGAS
+let a = JSON.parse(localStorage.getItem("antigas")||"[]");
+fotosAntigas.innerHTML="";
+a.forEach((f,i)=>{
+fotosAntigas.innerHTML+=`
+<div class="foto-container">
+<img src="${f.img}" style="filter:${f.filtro}">
+<button class="delete-btn" onclick="apagar('antigas',${i})">X</button>
+<div class="legenda">${f.leg||""}</div>
+</div>`;
+});
+
+// DIA
+let d = JSON.parse(localStorage.getItem("dia")||"[]");
+fotosDia.innerHTML="";
+d.forEach((f,i)=>{
+fotosDia.innerHTML+=`
+<div class="foto-container">
+<img src="${f.img}" style="filter:${f.filtro}">
+<button class="delete-btn" onclick="apagar('dia',${i})">X</button>
+<div class="legenda">${f.leg||""}</div>
+</div>`;
+});
+}
+</script>
+
+</body>
+</html>
